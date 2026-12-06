@@ -1,4 +1,6 @@
-﻿namespace CSharpOOP.Assignment1
+﻿using System.Security.Principal;
+
+namespace CSharpOOP.Assignment1
 {
     internal class Program
     {
@@ -27,6 +29,29 @@
             //Answer: The Orignal class (customer1): modified because class is a reference type.
 
             #endregion
+          
+            
+            #region Q2) Struct & Class
+            Console.WriteLine("\nQ2) Struct & Class");
+            //a-Identify at least three problems with this design from an encapsulation perspective.
+
+            //Answer: 
+            //1- the fields are public, they should be private
+            //2- We have to use properties to access them.
+            //3- we should define constructors.
+
+
+
+            //b- How can private fields and public properties improve this design?
+
+            //Answer: they can improve the design by encapsulation of data, and the validation of data before we set fields.
+
+            #endregion
+
+
+
+
+
 
             Console.ReadKey();
         }
@@ -43,4 +68,11 @@ public struct DeliveryAddress
 public class Customer
 {
     public string Name;
+}
+
+public struct Shipment
+{
+    public string Description;
+    public double Weight;
+    public decimal DeliveryFee;
 }
