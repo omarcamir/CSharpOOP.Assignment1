@@ -1,4 +1,5 @@
-﻿using System.Security.Principal;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Principal;
 
 namespace CSharpOOP.Assignment1
 {
@@ -56,17 +57,59 @@ namespace CSharpOOP.Assignment1
 
             DeliveryAddress d1 = new DeliveryAddress("New Cairo", "Mustafa Kamel Street", 123);
             DeliveryAddress d2 = d1;
-            d2 = new DeliveryAddress("Cairo", "Tahrir Street", 456);
 
-            Console.Write("d1: "); d1.GetFullAddress();
-            Console.Write("d2: "); d2.GetFullAddress();
-            
+            d2.City = "Cairo";
+            d2.Street = "Tahrir Street";
+            d2.BuildingNumber = 456;
+
+            Console.Write("d1: "); Console.WriteLine(d1.GetFullAddress());
+            Console.Write("d2: "); Console.WriteLine(d2.GetFullAddress());
+
 
 
             #endregion
 
 
+            #region Q2) Ceate a Shipment struct
+            Console.WriteLine("\nQ2) Ceate a Shipment struct");
 
+            Shipment sh1 = new Shipment();
+            var trackingcode1 = sh1.TrackingCode; 
+            sh1.TrackingCode = "TRK123"; 
+
+            var desc1 = sh1.Description;
+            sh1.Description = "It's a shipment description";
+
+            var weight1 = sh1.Weight;
+            sh1.Weight = 10.5;
+
+            var deliveryFee1 = sh1.DeliveryFee;
+            //sh1.DeliveryFee = 10.5m; // it doesn't work because it's private set
+
+            var dest1 = sh1.Destination;
+            sh1.Destination = new DeliveryAddress(
+                "New Cairo",
+                "Tahrir Street",
+                123
+            );
+
+
+            var estimatedCost1 = sh1.EstimatedCost;
+
+            sh1.PrintShipment();
+
+
+
+
+
+
+
+
+
+
+
+
+            #endregion
 
 
 
@@ -98,12 +141,32 @@ namespace CSharpOOP.Assignment1
 //}
 #endregion
 
+
+#region Practical Questions
 public struct DeliveryAddress
 {
     private string city;
     private string street;
 
     private int buildingNumber;
+
+    public string City
+    {
+        get { return city; }
+        set { city = value; }
+    }
+
+    public string Street
+    {
+        get { return street; }
+        set { street = value; }
+    }
+
+    public int BuildingNumber
+    {
+        get { return buildingNumber; }
+        set { buildingNumber = value; }
+    }
 
     public DeliveryAddress(string city, string street, int buildingNumber)
     {
@@ -112,8 +175,115 @@ public struct DeliveryAddress
         this.buildingNumber = buildingNumber;
     }
 
-    public void GetFullAddress()
+    public string GetFullAddress()
     {
-            Console.WriteLine($"Adress is: City {city}, street {street}, Building Number {buildingNumber}  ");
+        return $"City: {city}, Street: {street}, Building Number: {buildingNumber}";
     }
 }
+
+public struct Shipment
+{
+    private string trackingCode;
+    private string description;
+    private double weight;
+    private decimal deliveryFee;
+
+
+    public string TrackingCode  {
+        get { return this.trackingCode; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                this.trackingCode = value;
+            }
+        }
+    }
+    public string Description 
+    {
+        get 
+        { return this.description; 
+        }
+        set 
+        { 
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                this.description = value;
+            }
+        } 
+    }
+    public double Weight 
+    {   get 
+        {
+            return this.weight; 
+        } 
+        set 
+        {
+            if(value > 0)
+            {
+                this.weight = value;
+            }
+        }
+    }
+    public decimal DeliveryFee 
+    { get
+        {
+            return this.deliveryFee; 
+        } 
+        private set 
+        {
+            if (value >0)
+            {
+                this.deliveryFee = value;
+            }
+        }  
+    }
+    public DeliveryAddress Destination { get; set; }
+    public decimal EstimatedCost => DeliveryFee + ((decimal)weight * 5);
+
+
+
+    public Shipment()
+    {
+    }
+
+    public Shipment(string trackingCode)
+    {
+        this.trackingCode = trackingCode;
+        this.description = "Unknown";
+        this.weight = 1;
+        this.deliveryFee = 50;
+        this.Destination = new DeliveryAddress();
+
+    }
+
+    public Shipment(string trackingCode, string description, double weight, decimal deliveryFee, DeliveryAddress destination)
+    {
+        this.trackingCode = trackingCode;
+        this.description = description;
+        this.weight = weight;
+        this.deliveryFee = deliveryFee;
+        this.Destination = new DeliveryAddress();
+    }
+
+    public void UpdateDeliveryFee(decimal newFee)
+    {
+        if (newFee >0)
+        {
+            this.deliveryFee = newFee;
+        }
+    }
+
+    public void PrintShipment()
+    {
+        Console.WriteLine($"Tracking Code: {trackingCode}");
+        Console.WriteLine($"Description: {description}");
+        Console.WriteLine($"Weight: {weight}");
+        Console.WriteLine($"Delivery Fee: {deliveryFee}");
+        Console.WriteLine($"Destination: {Destination.GetFullAddress()}");
+        Console.WriteLine($"Estimated Cost: {EstimatedCost}");
+    }
+
+}
+
+#endregion
