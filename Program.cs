@@ -75,7 +75,7 @@ namespace CSharpOOP.Assignment1
 
             Shipment sh1 = new Shipment();
             var trackingcode1 = sh1.TrackingCode; 
-            sh1.TrackingCode = "TRK123"; 
+            //sh1.TrackingCode = "TRK123"; 
 
             var desc1 = sh1.Description;
             sh1.Description = "It's a shipment description";
@@ -99,18 +99,127 @@ namespace CSharpOOP.Assignment1
             sh1.PrintShipment();
 
 
+            DeliveryCenter shipment1 = new DeliveryCenter();
+            Shipment sh3 = new Shipment("TRK003");
 
-
-
-
-
-
-
+            shipment1.AddShipment(sh3);
+           shipment1[0].PrintShipment();
+            shipment1["TRK003"].PrintShipment();
 
 
 
             #endregion
 
+
+            #region Q6) Delivery Center
+
+            Console.WriteLine("\nQ6) Delivery Center");
+
+            DeliveryCenter center = new DeliveryCenter();
+
+            // Read data for three shipments
+            for (int i = 0; i < 3; i++)
+            {
+                Console.WriteLine($"\nEnter Shipment {i + 1} Data");
+
+                Console.Write("Tracking Code: ");
+                string trackingCode = Console.ReadLine();
+
+                Console.Write("Description: ");
+                string description = Console.ReadLine();
+
+                Console.Write("Weight: ");
+                double weight = Convert.ToDouble(Console.ReadLine());
+
+                Console.Write("Delivery Fee: ");
+                decimal deliveryFee = Convert.ToDecimal(Console.ReadLine());
+
+                Console.Write("City: ");
+                string city = Console.ReadLine();
+
+                Console.Write("Street: ");
+                string street = Console.ReadLine();
+
+                Console.Write("Building Number: ");
+                int buildingNumber = Convert.ToInt32(Console.ReadLine());
+
+                // Create DeliveryAddress
+                DeliveryAddress address = new DeliveryAddress(
+                    city, street, buildingNumber
+                );
+
+                // Create Shipment
+                Shipment shipment = new Shipment(
+                    trackingCode,
+                    description,
+                    weight,
+                    deliveryFee,
+                    address
+                );
+
+                // Add Shipment to DeliveryCenter
+                bool result = center.AddShipment(shipment);
+
+                if (result)
+                {
+                    Console.WriteLine("Shipment added successfully.");
+                }
+                else
+                {
+                    Console.WriteLine("Delivery Center is full.");
+                }
+            }
+
+            // Print all shipments using integer indexer
+            Console.WriteLine("\n--- All Shipments ---");
+
+            for (int i = 0; i < 10; i++)
+            {
+                Console.WriteLine($"\nShipment {i + 1}:");
+                center[i].PrintShipment();
+            }
+
+            // Search using string indexer
+            Console.Write("\nEnter a tracking code to search: ");
+            string searchCode = Console.ReadLine();
+
+            Shipment foundShipment = center[searchCode];
+
+            if (!string.IsNullOrWhiteSpace(foundShipment.TrackingCode))
+            {
+                Console.WriteLine(
+                    $"Shipment found: {foundShipment.TrackingCode} - {foundShipment.Description}"
+                );
+            }
+            else
+            {
+                Console.WriteLine("Shipment not found.");
+            }
+
+            // Demonstrate Struct Copy Behavior
+            Console.WriteLine("\n--- Struct Copy Test ---");
+
+            DeliveryAddress Address1 = new DeliveryAddress(
+                "Cairo",
+                "Tahrir Street",
+                15
+            );
+
+            DeliveryAddress copiedAddress = Address1;
+
+            // Modify the copied struct
+            copiedAddress.City = "Cairo";
+            copiedAddress.Street = "Makram Ebeid Street";
+            copiedAddress.BuildingNumber = 20;
+
+            // Print both addresses
+            Console.WriteLine("Original Address: " +
+                Address1.GetFullAddress());
+
+            Console.WriteLine("Copied Address: " +
+                copiedAddress.GetFullAddress());
+
+            #endregion
 
 
 
@@ -189,15 +298,16 @@ public struct Shipment
     private decimal deliveryFee;
 
 
+
     public string TrackingCode  {
         get { return this.trackingCode; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                this.trackingCode = value;
-            }
-        }
+        //set
+        //{
+        //    if (!string.IsNullOrWhiteSpace(value))
+        //    {
+        //        this.trackingCode = value;
+        //    }
+        //}
     }
     public string Description 
     {
@@ -263,7 +373,7 @@ public struct Shipment
         this.description = description;
         this.weight = weight;
         this.deliveryFee = deliveryFee;
-        this.Destination = new DeliveryAddress();
+        this.Destination = destination;
     }
 
     public void UpdateDeliveryFee(decimal newFee)
@@ -286,4 +396,73 @@ public struct Shipment
 
 }
 
+#endregion
+
+#region DeliveryCenter
+
+public struct DeliveryCenter
+{
+    private Shipment[] shipments;
+    public DeliveryCenter()
+    {
+        shipments = new Shipment[10];
+    }
+    public Shipment this[int index]
+    {
+        get
+        {
+            if (index >= 0 && index < shipments.Length)
+            {
+                return shipments[index];
+            }
+            else return default;
+        }
+        set
+        {
+            if (index >= 0 && index < shipments.Length)
+            {
+                this.shipments[index] = value;
+            }
+
+        }
+
+    }
+    public Shipment this[string index]
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(index))
+            {
+                for (int i = 0; i < shipments.Length; i++)
+                {
+                    if (shipments[i].TrackingCode == index)
+                    {
+                        return shipments[i];
+                    }
+                }
+
+            }
+            return default;
+
+        }
+
+    }
+
+    public bool AddShipment(Shipment shipment)
+    {
+        for (int i = 0; i < shipments.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(shipments[i].TrackingCode))
+            {
+                shipments[i] = shipment;
+                return true;
+            }
+        }
+        return false;
+
+    }
+
+
+
+}
 #endregion
